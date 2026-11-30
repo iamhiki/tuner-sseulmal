@@ -34,6 +34,7 @@ import {
   tunedStrings,
   tuning,
   usePitchLoop,
+  watchTuningStorage,
 } from "../hooks/usePitch.ts";
 import { RESOLVED_TUNINGS } from "../lib/bass.ts";
 import { nextInTuneString, tunerView } from "./tunerView.ts";
@@ -41,13 +42,20 @@ import { nextInTuneString, tunerView } from "./tunerView.ts";
 function Tuner() {
   const p = pitch.value;
   const lv = level.value;
+  const tu = tuning.value;
   const inTuneString = useRef(-1);
+  // 줄 기억은 줄 번호라서, 튜닝이 바뀌면 이전 튜닝의 "맞음"·목표 줄을 버린다.
+  const lastTuning = useRef(tu.id);
+  const lastString = useRef(0);
+  if (lastTuning.current !== tu.id) {
+    lastTuning.current = tu.id;
+    inTuneString.current = -1;
+    lastString.current = 0;
+  }
   const view = tunerView(lv.state, p, quietMs.value, p.stringIndex === inTuneString.current);
   inTuneString.current = nextInTuneString(inTuneString.current, lv.state, p, view);
-  // 확정값이 없을 때도 목표 줄은 직전 값(처음엔 E1)을 보여준다.
-  const lastString = useRef(0);
+  // 확정값이 없을 때도 목표 줄은 직전 값(처음엔 가장 낮은 줄)을 보여준다.
   if (p.stringIndex >= 0) lastString.current = p.stringIndex;
-  const tu = tuning.value;
   const targetIndex = lockedString.value ?? lastString.current;
   return (
     <section class="box tuner" aria-label="튜너">
@@ -79,6 +87,7 @@ function deviceSub(): string {
 export function App() {
   usePitchLoop();
   useEffect(() => watchDeviceChanges(), []);
+  useEffect(() => watchTuningStorage(), []);
   const sc = screen.value;
 
   let body = null;

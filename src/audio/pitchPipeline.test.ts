@@ -206,11 +206,16 @@ describe("PitchPipeline 줄 바꿔 치기", () => {
       expect(Math.abs((last?.cents ?? 0) - 100)).toBeLessThan(5);
     });
 
-    it("setStrings로 튜닝을 바꾸면 새 줄 기준으로 읽는다", () => {
+    it("setStrings로 튜닝을 바꾸면 상태와 줄 고정을 비우고 새 줄 기준으로 읽는다", () => {
       const p = new PitchPipeline(strings);
-      play(p, Array(20).fill(strings[1].freq));
+      p.setLockedString(3);
+      expect(play(p, Array(20).fill(strings[3].freq)).slice(-1)[0].status).toBe("ok");
       p.setStrings(half);
-      const last = play(p, Array(20).fill(half[1].freq)).slice(-1)[0];
+      expect(p.lockedString).toBeNull();
+      // 게이트가 처음부터 다시: 이전 상태가 남아 있으면 첫 프레임부터 ok가 된다
+      const after = play(p, Array(20).fill(half[1].freq));
+      expect(after.slice(0, 4).every((r) => r.status === "listening")).toBe(true);
+      const last = after.slice(-1)[0];
       expect(last?.status).toBe("ok");
       expect(last?.stringIndex).toBe(1);
       expect(Math.abs(last?.cents ?? 99)).toBeLessThan(5);

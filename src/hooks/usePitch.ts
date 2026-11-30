@@ -54,22 +54,37 @@ export function toggleString(index: number): void {
   pipeline.reset();
 }
 
-/** 튜닝을 바꾼다. 줄 번호의 뜻이 달라지므로 고정한 줄·맞춘 줄은 비운다. */
-export function setTuning(id: TuningId): void {
-  if (tuning.value.id === id) return;
-  const next = findTuning(id);
+function applyTuning(next: ResolvedTuning): void {
+  pipeline.setStrings(next.strings);
   batch(() => {
     tuning.value = next;
     lockedString.value = null;
     tunedStrings.value = new Set();
+    // 이전 튜닝 기준 측정값을 새 목표와 한 프레임이라도 같이 그리지 않게
+    pitch.value = EMPTY_PITCH;
   });
-  pipeline.setLockedString(null);
-  pipeline.setStrings(next.strings);
+}
+
+/** 튜닝을 바꾼다. 줄 번호의 뜻이 달라지므로 고정한 줄·맞춘 줄·지금 측정값은 비운다. */
+export function setTuning(id: TuningId): void {
+  if (tuning.value.id === id) return;
+  applyTuning(findTuning(id));
   try {
-    localStorage.setItem(TUNING_KEY, next.id);
+    localStorage.setItem(TUNING_KEY, id);
   } catch {
     // 저장 못 해도 이번엔 바뀐 튜닝으로 쓴다.
   }
+}
+
+/** 다른 탭에서 튜닝을 바꾸면 이 탭도 따라간다. 정리 함수를 돌려준다. */
+export function watchTuningStorage(): () => void {
+  const onStorage = (e: StorageEvent) => {
+    if (e.key !== TUNING_KEY) return;
+    const next = findTuning(e.newValue);
+    if (next.id !== tuning.value.id) applyTuning(next);
+  };
+  addEventListener("storage", onStorage);
+  return () => removeEventListener("storage", onStorage);
 }
 
 /**
