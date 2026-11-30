@@ -7,6 +7,7 @@ import { StartScreen } from "../components/StartScreen.tsx";
 import { DeniedScreen, UnpluggedScreen, UnsupportedScreen } from "../components/StatusMessage.tsx";
 import { TunerDisplay } from "../components/TunerDisplay.tsx";
 import { TuningPreset } from "../components/TuningPreset.tsx";
+import { TuningSwitch } from "../components/TuningSwitch.tsx";
 import {
   busy,
   chooseDevice,
@@ -28,11 +29,13 @@ import {
   lockedString,
   pitch,
   quietMs,
+  setTuning,
   toggleString,
   tunedStrings,
+  tuning,
   usePitchLoop,
 } from "../hooks/usePitch.ts";
-import { bassTuning } from "../lib/bass.ts";
+import { RESOLVED_TUNINGS } from "../lib/bass.ts";
 import { nextInTuneString, tunerView } from "./tunerView.ts";
 
 function Tuner() {
@@ -44,12 +47,14 @@ function Tuner() {
   // 확정값이 없을 때도 목표 줄은 직전 값(처음엔 E1)을 보여준다.
   const lastString = useRef(0);
   if (p.stringIndex >= 0) lastString.current = p.stringIndex;
+  const tu = tuning.value;
   const targetIndex = lockedString.value ?? lastString.current;
   return (
     <section class="box tuner" aria-label="튜너">
-      <TunerDisplay pitch={p} view={view} target={bassTuning.strings[targetIndex]} />
+      <TunerDisplay pitch={p} view={view} target={tu.strings[targetIndex]} flats={tu.flats} />
       <TuningPreset
-        strings={bassTuning.strings}
+        strings={tu.strings}
+        flats={tu.flats}
         current={p.stringIndex}
         locked={lockedString.value}
         tuned={tunedStrings.value}
@@ -59,6 +64,7 @@ function Tuner() {
         <InputLevelMeter level={lv} />
         <DeviceInfo label={currentLabel.value} settings={settings.value} onChange={goDevices} />
       </div>
+      <TuningSwitch tunings={RESOLVED_TUNINGS} current={tu} onChange={setTuning} />
     </section>
   );
 }

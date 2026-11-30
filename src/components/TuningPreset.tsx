@@ -1,4 +1,5 @@
 import type { Note } from "../lib/notes.ts";
+import { NoteName } from "./NoteName.tsx";
 
 /** F-07 줄 선택 (E·A·D·G). 기본은 가까운 줄 자동, 누르면 그 줄로 고정, 다시 누르면 자동. */
 export function TuningPreset({
@@ -7,6 +8,7 @@ export function TuningPreset({
   locked,
   tuned,
   onToggle,
+  flats = false,
 }: {
   strings: Note[];
   /** 지금 목표 줄 (없으면 -1). */
@@ -14,6 +16,8 @@ export function TuningPreset({
   locked: number | null;
   tuned: ReadonlySet<number>;
   onToggle: (index: number) => void;
+  /** 음 이름을 ♭로 적는다 (하프다운). */
+  flats?: boolean;
 }) {
   return (
     <fieldset class="strings">
@@ -30,7 +34,10 @@ export function TuningPreset({
             data-now={now}
             onClick={() => onToggle(i)}
           >
-            <b class="num">{`${s.name}${s.octave}`}</b>
+            <b class="num">
+              <NoteName note={s} flats={flats} />
+              {s.octave}
+            </b>
             <span class="num">{s.freq.toFixed(2)}</span>
             {/* 맞추기 전에도 자리는 잡아 둔다: 버튼 폭이 바뀌어 줄이 넘어가며 화면이 출렁이지 않게 */}
             <span class="ck" aria-hidden={!done} data-on={done}>

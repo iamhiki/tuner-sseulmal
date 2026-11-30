@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bassTuning } from "../lib/bass.ts";
+import { bassTuning, findTuning } from "../lib/bass.ts";
 import { PitchPipeline } from "./pitchPipeline.ts";
 
 const SR = 48000;
@@ -186,4 +186,34 @@ describe("PitchPipeline 줄 바꿔 치기", () => {
     expect(last.stringIndex).toBe(3);
     expect(Math.abs(last.cents - 60)).toBeLessThan(3);
   }, 30_000); // 합성음 수 초 분량을 프레임마다 분석해서 CI에서 5초를 넘는다
+
+  describe("하프다운 (E♭1 · A♭1 · D♭2 · G♭2)", () => {
+    const half = findTuning("bass-half-down").strings;
+    for (const [i, s] of half.entries()) {
+      it(`${s.name}${s.octave} 개방현을 맞는 줄·센트로 읽는다`, () => {
+        const last = play(new PitchPipeline(half), Array(20).fill(s.freq)).slice(-1)[0];
+        expect(last?.status).toBe("ok");
+        expect(last?.stringIndex).toBe(i);
+        expect(Math.abs(last?.cents ?? 99)).toBeLessThan(5);
+      });
+    }
+
+    it("표준에 맞춘 E1은 하프다운 E♭1보다 +100¢ 높다고 읽는다", () => {
+      const p = new PitchPipeline(half);
+      p.setLockedString(0);
+      const last = play(p, Array(20).fill(strings[0].freq)).slice(-1)[0];
+      expect(last?.stringIndex).toBe(0);
+      expect(Math.abs((last?.cents ?? 0) - 100)).toBeLessThan(5);
+    });
+
+    it("setStrings로 튜닝을 바꾸면 새 줄 기준으로 읽는다", () => {
+      const p = new PitchPipeline(strings);
+      play(p, Array(20).fill(strings[1].freq));
+      p.setStrings(half);
+      const last = play(p, Array(20).fill(half[1].freq)).slice(-1)[0];
+      expect(last?.status).toBe("ok");
+      expect(last?.stringIndex).toBe(1);
+      expect(Math.abs(last?.cents ?? 99)).toBeLessThan(5);
+    });
+  });
 });

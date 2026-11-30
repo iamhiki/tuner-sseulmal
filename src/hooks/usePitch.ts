@@ -3,7 +3,7 @@ import { useEffect } from "preact/hooks";
 import { IN_TUNE_CENTS } from "../app/tunerView.ts";
 import { type LevelReading, LevelTracker } from "../audio/inputLevel.ts";
 import { PitchPipeline, type PitchReading } from "../audio/pitchPipeline.ts";
-import { bassTuning } from "../lib/bass.ts";
+import { findTuning, type ResolvedTuning, type TuningId } from "../lib/bass.ts";
 import { currentId, engine } from "./useAudioInput.ts";
 
 const EMPTY_LEVEL: LevelReading = {
@@ -31,7 +31,20 @@ export const lockedString = signal<number | null>(null);
 /** 이번에 맞춘 줄들. */
 export const tunedStrings = signal<ReadonlySet<number>>(new Set());
 
-const pipeline = new PitchPipeline(bassTuning.strings);
+const TUNING_KEY = "tuner-sseulmal:tuning";
+
+function loadTuning(): ResolvedTuning {
+  try {
+    return findTuning(localStorage.getItem(TUNING_KEY));
+  } catch {
+    return findTuning(null);
+  }
+}
+
+/** 지금 튜닝 (표준 / 하프다운). 다음에 열 때도 기억한다. */
+export const tuning = signal<ResolvedTuning>(loadTuning());
+
+const pipeline = new PitchPipeline(tuning.value.strings);
 const tracker = new LevelTracker();
 
 export function toggleString(index: number): void {
@@ -39,6 +52,24 @@ export function toggleString(index: number): void {
   lockedString.value = next;
   pipeline.setLockedString(next);
   pipeline.reset();
+}
+
+/** 튜닝을 바꾼다. 줄 번호의 뜻이 달라지므로 고정한 줄·맞춘 줄은 비운다. */
+export function setTuning(id: TuningId): void {
+  if (tuning.value.id === id) return;
+  const next = findTuning(id);
+  batch(() => {
+    tuning.value = next;
+    lockedString.value = null;
+    tunedStrings.value = new Set();
+  });
+  pipeline.setLockedString(null);
+  pipeline.setStrings(next.strings);
+  try {
+    localStorage.setItem(TUNING_KEY, next.id);
+  } catch {
+    // 저장 못 해도 이번엔 바뀐 튜닝으로 쓴다.
+  }
 }
 
 /**

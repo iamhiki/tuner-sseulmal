@@ -676,6 +676,15 @@ kbd {
 .str b {
   font-size: 24px;
   font-weight: 600;
+  min-width: 2em; /* E1이든 E♭1이든 같은 폭: 튜닝을 바꿔도 버튼 줄이 넘어가지 않게 */
+}
+
+/* ♭ 칸: 대체 글꼴마다 폭이 달라서 폭을 못박는다 (NoteName.tsx) */
+.acc {
+  display: inline-block;
+  font-size: 0.8em;
+  width: 0.75em; /* = 글자 0.6칸 */
+  text-align: center;
 }
 
 .str .num:not(b) {
@@ -719,6 +728,168 @@ kbd {
 
 .auto > span {
   grid-area: 1 / 1;
+}
+
+/* 튜닝 고르기 + ? 도움말 (튜너 판 맨 아래) */
+.tuning {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-top: 3px dashed var(--color-ink);
+  padding-top: 16px;
+}
+
+.seg {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.seg legend {
+  float: left; /* legend를 버튼과 같은 줄에 */
+  margin: 0 4px 0 0;
+  font-size: 15px;
+}
+
+.seg button {
+  appearance: none;
+  font: inherit;
+  color: var(--color-ink);
+  background: var(--color-white);
+  border: var(--stroke-control) solid var(--color-ink);
+  border-radius: 999px;
+  padding: 6px 16px;
+  min-height: 44px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: var(--shadow-control);
+}
+
+.seg button b {
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.seg button .num {
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  gap: 0.45em;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-bg-panel);
+}
+
+.qmark {
+  appearance: none;
+  margin-left: auto;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: var(--stroke-control) solid var(--color-ink);
+  background: var(--color-sky);
+  color: var(--color-ink);
+  font: 700 24px / 1 var(--font-num);
+  cursor: pointer;
+  box-shadow: var(--shadow-control);
+}
+
+.help {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  color: var(--color-ink);
+  background: var(--color-bg-panel);
+  border: var(--stroke-ui) solid var(--color-ink);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.help::backdrop {
+  background: rgb(42 30 22 / 45%);
+}
+
+.help-in {
+  padding: 26px clamp(18px, 4vw, 32px) 24px;
+  display: grid;
+  gap: 14px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.help h2 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 400;
+}
+
+.help p,
+.help ul {
+  margin: 0;
+}
+
+.help ul {
+  padding-left: 1.1em;
+  display: grid;
+  gap: 8px;
+}
+
+.help li b,
+.help p b {
+  font-weight: 400;
+  color: var(--color-accent-ink);
+}
+
+.help table {
+  border-collapse: collapse;
+  width: 100%;
+  background: var(--color-white);
+  border: 3px solid var(--color-ink);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.help th,
+.help td {
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.help th {
+  font: 400 14px var(--font-talk);
+  text-align: left;
+  padding-left: 12px;
+}
+
+.help tbody {
+  border-top: 2px dashed var(--color-ink);
+}
+
+.help tbody td {
+  color: var(--color-accent-ink);
+}
+
+.help td small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.help form {
+  justify-self: end;
 }
 
 /* 아래 띠: 입력 레벨 + 장치 */
@@ -970,5 +1141,8 @@ kbd {
   }
   .foot {
     grid-template-columns: 1fr;
+  }
+  .tuning {
+    align-items: flex-start;
   }
 }
