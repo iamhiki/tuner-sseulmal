@@ -416,6 +416,8 @@ kbd {
 .note {
   font-size: clamp(110px, 14vw, 170px);
   line-height: 0.95;
+  height: 0.95em; /* 숫자든 "대기"든 같은 높이: 튜닝 중 화면이 위아래로 출렁이지 않게 */
+  min-width: 1.6em; /* 가장 넓은 음(G#2)만큼: 음이 바뀔 때 주파수 칸이 옆으로 밀리지 않게 */
   font-weight: 600;
   letter-spacing: -0.02em;
   transition: color 0.2s;
@@ -431,6 +433,8 @@ kbd {
   font-size: clamp(34px, 5vw, 58px);
   font-weight: 600;
   line-height: 1.1;
+  height: 1.1em;
+  white-space: nowrap;
 }
 
 .hz > span:not(.wait) {
@@ -450,6 +454,8 @@ kbd {
   font-size: clamp(48px, 7vw, 84px);
   font-weight: 700;
   line-height: 1.1;
+  height: 1.1em;
+  white-space: nowrap;
   transition: color 0.2s;
 }
 
@@ -475,7 +481,15 @@ kbd {
   opacity: 0.45;
   line-height: 1.15;
   letter-spacing: 0;
-  padding: 0.2em 0;
+}
+
+/* 말로 안내할 때는 숫자 자리(고정 높이) 세로 가운데에 */
+.note:has(> .wait),
+.hz:has(> .wait),
+.cents .v:has(> .wait) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 /* 센트 자: 고양이 위치 = 센트, 발밑 삼각형이 정확한 눈금 */
@@ -674,6 +688,11 @@ kbd {
   color: var(--color-ok-ink);
 }
 
+.str .ck[data-on="false"],
+.auto > [data-on="false"] {
+  visibility: hidden;
+}
+
 .str.done {
   background: var(--color-ok-soft);
 }
@@ -695,6 +714,11 @@ kbd {
 .auto {
   margin-left: auto;
   font-size: 15px;
+  display: grid;
+}
+
+.auto > span {
+  grid-area: 1 / 1;
 }
 
 /* 아래 띠: 입력 레벨 + 장치 */
@@ -910,6 +934,13 @@ kbd {
     grid-column: 1 / -1;
     order: 3;
   }
+  .note {
+    min-width: 0; /* 좁은 화면은 두 칸이 반반이라 이미 고정 */
+  }
+  /* 안내 문구가 두 줄이 돼도 높이가 그대로이게 두 줄 자리를 잡아 둔다 */
+  .cents .lab {
+    min-height: calc(2 * 1.55em);
+  }
   .track {
     height: 260px;
     margin: 0 16px;
@@ -940,8 +971,4 @@ kbd {
   .foot {
     grid-template-columns: 1fr;
   }
-}
-
-.read.t-dim {
-  align-items: start;
 }

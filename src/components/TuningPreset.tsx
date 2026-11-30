@@ -32,14 +32,21 @@ export function TuningPreset({
           >
             <b class="num">{`${s.name}${s.octave}`}</b>
             <span class="num">{s.freq.toFixed(2)}</span>
-            {done && <span class="ck">✓ 맞춤</span>}
+            {/* 맞추기 전에도 자리는 잡아 둔다: 버튼 폭이 바뀌어 줄이 넘어가며 화면이 출렁이지 않게 */}
+            <span class="ck" aria-hidden={!done} data-on={done}>
+              ✓ 맞춤
+            </span>
           </button>
         );
       })}
+      {/* 두 문구를 겹쳐 두고 하나만 보인다: 긴 쪽 자리를 늘 잡아 둬서 높이가 그대로 */}
       <span class="auto">
-        {locked === null
-          ? "자동으로 가까운 줄을 골라요 · 맞춘 줄은 초록"
-          : "이 줄만 봐요 · 한 번 더 누르면 자동"}
+        <span aria-hidden={locked !== null} data-on={locked === null}>
+          자동으로 가까운 줄을 골라요 · 맞춘 줄은 초록
+        </span>
+        <span aria-hidden={locked === null} data-on={locked !== null}>
+          이 줄만 봐요 · 한 번 더 누르면 자동
+        </span>
       </span>
     </fieldset>
   );
