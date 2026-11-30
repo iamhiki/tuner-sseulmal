@@ -2,6 +2,7 @@ import { formatCents, rulerPercent, type TunerView } from "../app/tunerView.ts";
 import type { PitchReading } from "../audio/pitchPipeline.ts";
 import type { Note } from "../lib/notes.ts";
 import { Mascot } from "./Mascot.tsx";
+import { NoteName } from "./NoteName.tsx";
 
 const TICKS = Array.from({ length: 21 }, (_, i) => -50 + i * 5);
 
@@ -10,11 +11,14 @@ export function TunerDisplay({
   pitch,
   view,
   target,
+  flats = false,
 }: {
   pitch: PitchReading;
   view: TunerView;
   /** 목표 줄 (확정 전에는 직전/고정 줄, 없으면 null). */
   target: Note | null;
+  /** 음 이름을 ♭로 적는다 (하프다운). */
+  flats?: boolean;
 }) {
   const pos = view.blank ? 50 : rulerPercent(pitch.cents);
   const note = pitch.note;
@@ -28,7 +32,7 @@ export function TunerDisplay({
               <span class="wait">대기</span>
             ) : (
               <>
-                {note.name}
+                <NoteName note={note} flats={flats} />
                 <sub>{note.octave}</sub>
               </>
             )}
@@ -47,7 +51,8 @@ export function TunerDisplay({
           </div>
           {target && (
             <div class="target">
-              목표 {`${target.name}${target.octave}`} · {target.freq.toFixed(2)} Hz
+              목표 <NoteName note={target} flats={flats} />
+              {target.octave} · {target.freq.toFixed(2)} Hz
             </div>
           )}
         </div>

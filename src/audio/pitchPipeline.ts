@@ -59,7 +59,18 @@ export class PitchPipeline {
   private fixedFreq = -1;
   private stableFrames = 0;
 
-  constructor(readonly strings: Note[]) {}
+  constructor(private _strings: Note[]) {}
+
+  get strings(): Note[] {
+    return this._strings;
+  }
+
+  /** 튜닝(목표 줄 묶음)을 바꾼다. 줄 번호의 뜻이 달라지므로 고정한 줄과 이전 줄 기준 상태를 모두 버린다. */
+  setStrings(strings: Note[]): void {
+    this._strings = strings;
+    this.locked = null;
+    this.reset();
+  }
 
   /** 줄을 직접 고르면 그 줄만 목표로 삼는다. null이면 가까운 줄 자동 선택. */
   setLockedString(index: number | null): void {

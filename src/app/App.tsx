@@ -7,6 +7,7 @@ import { StartScreen } from "../components/StartScreen.tsx";
 import { DeniedScreen, UnpluggedScreen, UnsupportedScreen } from "../components/StatusMessage.tsx";
 import { TunerDisplay } from "../components/TunerDisplay.tsx";
 import { TuningPreset } from "../components/TuningPreset.tsx";
+import { TuningSwitch } from "../components/TuningSwitch.tsx";
 import {
   busy,
   chooseDevice,
@@ -28,28 +29,40 @@ import {
   lockedString,
   pitch,
   quietMs,
+  setTuning,
   toggleString,
   tunedStrings,
+  tuning,
   usePitchLoop,
+  watchTuningStorage,
 } from "../hooks/usePitch.ts";
-import { bassTuning } from "../lib/bass.ts";
+import { RESOLVED_TUNINGS } from "../lib/bass.ts";
 import { nextInTuneString, tunerView } from "./tunerView.ts";
 
 function Tuner() {
   const p = pitch.value;
   const lv = level.value;
+  const tu = tuning.value;
   const inTuneString = useRef(-1);
+  // 줄 기억은 줄 번호라서, 튜닝이 바뀌면 이전 튜닝의 "맞음"·목표 줄을 버린다.
+  const lastTuning = useRef(tu.id);
+  const lastString = useRef(0);
+  if (lastTuning.current !== tu.id) {
+    lastTuning.current = tu.id;
+    inTuneString.current = -1;
+    lastString.current = 0;
+  }
   const view = tunerView(lv.state, p, quietMs.value, p.stringIndex === inTuneString.current);
   inTuneString.current = nextInTuneString(inTuneString.current, lv.state, p, view);
-  // 확정값이 없을 때도 목표 줄은 직전 값(처음엔 E1)을 보여준다.
-  const lastString = useRef(0);
+  // 확정값이 없을 때도 목표 줄은 직전 값(처음엔 가장 낮은 줄)을 보여준다.
   if (p.stringIndex >= 0) lastString.current = p.stringIndex;
   const targetIndex = lockedString.value ?? lastString.current;
   return (
     <section class="box tuner" aria-label="튜너">
-      <TunerDisplay pitch={p} view={view} target={bassTuning.strings[targetIndex]} />
+      <TunerDisplay pitch={p} view={view} target={tu.strings[targetIndex]} flats={tu.flats} />
       <TuningPreset
-        strings={bassTuning.strings}
+        strings={tu.strings}
+        flats={tu.flats}
         current={p.stringIndex}
         locked={lockedString.value}
         tuned={tunedStrings.value}
@@ -59,6 +72,7 @@ function Tuner() {
         <InputLevelMeter level={lv} />
         <DeviceInfo label={currentLabel.value} settings={settings.value} onChange={goDevices} />
       </div>
+      <TuningSwitch tunings={RESOLVED_TUNINGS} current={tu} onChange={setTuning} />
     </section>
   );
 }
@@ -73,6 +87,7 @@ function deviceSub(): string {
 export function App() {
   usePitchLoop();
   useEffect(() => watchDeviceChanges(), []);
+  useEffect(() => watchTuningStorage(), []);
   const sc = screen.value;
 
   let body = null;
